@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BCS Shared Video Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Font: Hind Siliguri & Inter for crisp Bangla & English text -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Hind Siliguri', 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: #f8fafc;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen pb-16">
+
+    <!-- Sticky Header -->
+    <header class="bg-teal-700 text-white shadow-md sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="text-2xl">📚</span>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold leading-tight">BCS Video Class Tracker</h1>
+                    <p class="text-[11px] sm:text-xs text-teal-100">প্রস্তুতি ও প্রোগ্রেস ট্র্যাকার</p>
+                </div>
+            </div>
+            <button id="openNameModalBtn"
+                class="flex items-center gap-2 bg-white/15 hover:bg-white/25 transition px-3.5 py-1.5 rounded-full text-sm font-medium border border-white/20">
+                <span>👤</span>
+                <span id="currentUserDisplay">Student</span>
+                <span class="text-xs opacity-80">✏️</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 mt-6 space-y-6">
+
+        <!-- Dashboard Stats -->
+        <section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm text-center">
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">মোট ক্লাস</p>
+                <p id="totalCount" class="text-2xl sm:text-3xl font-bold text-slate-800 mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-emerald-200/80 shadow-sm text-center">
+                <p class="text-xs sm:text-sm text-emerald-600 font-medium">দেখা শেষ</p>
+                <p id="completedCount" class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-amber-200/80 shadow-sm text-center">
+                <p class="text-xs sm:text-sm text-amber-600 font-medium">বাকি আছে</p>
+                <p id="remainingCount" class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1">0</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-teal-200/80 shadow-sm text-center">
+                <p class="text-xs sm:text-sm text-teal-600 font-medium">অগ্রগতি</p>
+                <p id="progressPercent" class="text-2xl sm:text-3xl font-bold text-teal-700 mt-1">0%</p>
+            </div>
+        </section>
+
+        <!-- Progress Bar -->
+        <div class="bg-slate-200 rounded-full h-3 overflow-hidden shadow-inner">
+            <div id="progressBar" class="bg-gradient-to-r from-teal-500 to-emerald-500 h-full w-0 transition-all duration-500 rounded-full"></div>
+        </div>
+
+        <!-- Add New Class Form -->
+        <section class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+            <h2 class="text-base sm:text-lg font-bold text-teal-800 mb-3.5 flex items-center gap-2">
+                <span>➕</span> নতুন ভিডিও বা আর্টিকেল অ্যাড করুন
+            </h2>
+            <form id="addClassForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="text" id="videoTitle" placeholder="ক্লাসের শিরোনাম (যেমন: বাংলা ব্যাকরণ - সমাস)" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                <select id="videoSubject" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                    <option value="">বিষয় সিলেক্ট করুন</option>
+                    <option value="বাংলা">বাংলা</option>
+                    <option value="ইংরেজি">ইংরেজি</option>
+                    <option value="বাংলাদেশ বিষয়াবলি">বাংলাদেশ বিষয়াবলি</option>
+                    <option value="আন্তর্জাতিক বিষয়াবলি">আন্তর্জাতিক বিষয়াবলি</option>
+                    <option value="গণিত ও মানসিক দক্ষতা">গণিত ও মানসিক দক্ষতা</option>
+                    <option value="বিজ্ঞান ও আইসিটি">বিজ্ঞান ও আইসিটি</option>
+                    <option value="ভূগোল ও পরিবেশ">ভূগোল ও পরিবেশ</option>
+                    <option value="নৈতিকতা ও সুশাসন">নৈতিকতা ও সুশাসন</option>
+                    <option value="অন্যান্য">অন্যান্য</option>
+                </select>
+                <input type="url" id="videoUrl" placeholder="YouTube, Facebook বা আর্টিকেলের লিংক" required
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-teal-500">
+                <button type="submit"
+                    class="w-full bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-semibold py-2.5 px-5 rounded-xl text-sm transition shadow-sm">
+                    ক্লাস অ্যাড করুন
+                </button>
+            </form>
+        </section>
+
+        <!-- Search & Filter Bar -->
+        <section class="flex flex-col sm:flex-row gap-3">
+            <input type="text" id="searchInput" placeholder="🔍 ক্লাস বা বিষয় খুঁজুন..."
+                class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <div class="flex gap-3">
+                <select id="filterSubject"
+                    class="flex-1 sm:w-44 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="all">সকল বিষয়</option>
+                    <option value="বাংলা">বাংলা</option>
+                    <option value="ইংরেজি">ইংরেজি</option>
+                    <option value="বাংলাদেশ বিষয়াবলি">বাংলাদেশ বিষয়াবলি</option>
+                    <option value="আন্তর্জাতিক বিষয়াবলি">আন্তর্জাতিক বিষয়াবলি</option>
+                    <option value="গণিত ও মানসিক দক্ষতা">গণিত ও মানসিক দক্ষতা</option>
+                    <option value="বিজ্ঞান ও আইসিটি">বিজ্ঞান ও আইসিটি</option>
+                    <option value="ভূগোল ও পরিবেশ">ভূগোল ও পরিবেশ</option>
+                    <option value="নৈতিকতা ও সুশাসন">নৈতিকতা ও সুশাসন</option>
+                    <option value="অন্যান্য">অন্যান্য</option>
+                </select>
+                <select id="filterStatus"
+                    class="flex-1 sm:w-40 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-teal-500">
+                    <option value="all">সবগুলো</option>
+                    <option value="pending">দেখা বাকি</option>
+                    <option value="completed">দেখা শেষ</option>
+                </select>
+            </div>
+        </section>
+
+        <!-- Class List -->
+        <section id="classList" class="space-y-3">
+            <!-- Classes will be rendered here by JavaScript -->
+        </section>
+    </main>
+
+    <!-- Name Edit Modal -->
+    <div id="nameModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-800 mb-1">তোমার নাম লিখো</h3>
+            <p class="text-xs text-slate-500 mb-4">এই নামটি দিয়ে তোমার প্রোগ্রেস মার্ক করা হবে।</p>
+            <input type="text" id="nameInput" placeholder="যেমন: Rahat / Sumaiya"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <div class="flex justify-end gap-2">
+                <button id="cancelNameBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">বাতিল</button>
+                <button id="saveNameBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-700 hover:bg-teal-800 text-white transition">সেভ করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200">
+            <h3 class="text-lg font-bold text-slate-800 mb-1">ক্লাসটি মুছে ফেলবে?</h3>
+            <p class="text-xs text-slate-500 mb-5">মুছে ফেললে এটি আর ফিরে পাওয়া যাবে না।</p>
+            <div class="flex justify-end gap-2">
+                <button id="cancelDeleteBtn" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">না</button>
+                <button id="confirmDeleteBtn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">হ্যাঁ, মুছে ফেলুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transform transition-all duration-300 translate-y-20 opacity-0 z-50 bg-slate-800 text-white"></div>
+
+    <!-- App Logic (No Database Needed - Uses LocalStorage) -->
+    <script>
+        // =====================================================================
+        // তোমার দেওয়া সবগুলো লিংক এখানে সরাসরি যুক্ত করা আছে।
+        // ভবিষ্যতে নতুন কোনো লিংক অ্যাড করতে চাইলে আমাকে দিলেই আমি এখানে বসিয়ে দেবো।
+        // =====================================================================
+        const initialClasses = [
+            { id: "init_1", title: "Facebook Video Class 1", subject: "অন্যান্য", url: "https://www.facebook.com/share/v/1FwVTESHPz/", addedBy: "Admin", completedBy: [] },
+            { id: "init_2", title: "YouTube Video Class 1", subject: "অন্যান্য", url: "https://youtu.be/Hzt26tYW7-A?si=AeerJ1ANTqNHy2c3", addedBy: "Admin", completedBy: [] },
+            { id: "init_3", title: "YouTube Video Class 2", subject: "অন্যান্য", url: "https://youtu.be/qsdmwZ8beM0?si=4ulqDFkoHzEh3P9G", addedBy: "Admin", completedBy: [] },
+            { id: "init_4", title: "YouTube Video Class 3", subject: "অন্যান্য", url: "https://youtu.be/aK5wksYSXnI?si=sZ6BhmaLWJqIht5D", addedBy: "Admin", completedBy: [] },
+            { id: "init_5", title: "YouTube Video Class 4", subject: "অন্যান্য", url: "https://youtu.be/XPB_GDg9qnk?si=gORb1VHb5DMJJ711", addedBy: "Admin", completedBy: [] },
+            { id: "init_6", title: "YouTube Video Class 5", subject: "অন্যান্য", url: "https://youtu.be/HyPDeNHXcsY?si=FCs_bIzjL5W_oeZ0", addedBy: "Admin", completedBy: [] },
+            { id: "init_7", title: "Facebook Video Class 2", subject: "অন্যান্য", url: "https://www.facebook.com/share/v/1ADkVEbj8B/", addedBy: "Admin", completedBy: [] },
+            { id: "init_8", title: "Facebook Video Class 3", subject: "অন্যান্য", url: "https://www.facebook.com/share/v/1Nkyg7wEVv/", addedBy: "Admin", completedBy: [] },
+            { id: "init_9", title: "YouTube Video Class 6", subject: "অন্যান্য", url: "https://youtu.be/jkFoy2hOQjQ?si=whcA12YuVHDfUaqi", addedBy: "Admin", completedBy: [] },
+            { id: "init_10", title: "YouTube Video Class 7", subject: "অন্যান্য", url: "https://youtu.be/lwq6A6hkmuE?si=_E0T55xxbFrau8zU", addedBy: "Admin", completedBy: [] },
+            { id: "init_11", title: "YouTube Video Class 8", subject: "অন্যান্য", url: "https://youtu.be/Tvtw3Pm1j6o?si=8LBtaiuZnsN4TWOP", addedBy: "Admin", completedBy: [] },
+            { id: "init_12", title: "YouTube Video Class 9", subject: "অন্যান্য", url: "https://youtu.be/uPygFIzXCAc?si=HAyrQkDlA85uezFv", addedBy: "Admin", completedBy: [] },
+            { id: "init_13", title: "বনলতা সেন - জীবনানন্দ দাশ", subject: "বাংলা", url: "https://www.bangla-kobita.com/jibananandadas/bonolota-sen/", addedBy: "Admin", completedBy: [] },
+            { id: "init_14", title: "Sonnet 18: Shall I compare thee to a summer's day?", subject: "ইংরেজি", url: "https://www.poetryfoundation.org/poems/45087/sonnet-18-shall-i-compare-thee-to-a-summers-day", addedBy: "Admin", completedBy: [] }
+        ];
+
+        const STORAGE_KEY_CLASSES = 'bcs_tracker_classes_v1';
+        const STORAGE_KEY_USER = 'bcs_tracker_user_v1';
+
+        // UI Elements
+        const toastEl = document.getElementById('toast');
+        const nameModal = document.getElementById('nameModal');
+        const nameInput = document.getElementById('nameInput');
+        const deleteModal = document.getElementById('deleteModal');
+        const classListEl = document.getElementById('classList');
+
+        // State
+        let currentUserName = localStorage.getItem(STORAGE_KEY_USER) || "";
+        let allClasses = [];
+        let pendingDeleteId = null;
+
+        // Load data from LocalStorage & merge any newly added initialClasses from code
+        function loadClasses() {
+            const saved = localStorage.getItem(STORAGE_KEY_CLASSES);
+            if (saved) {
+                try {
+                    allClasses = JSON.parse(saved);
+                    let changed = false;
+                    initialClasses.forEach(initItem => {
+                        if (!allClasses.some(c => c.url === initItem.url)) {
+                            allClasses.unshift({ ...initItem, createdAt: Date.now() });
+                            changed = true;
+                        }
+                    });
+                    if (changed) saveClasses();
+                } catch (e) {
+                    allClasses = [...initialClasses];
+                    saveClasses();
+                }
+            } else {
+                allClasses = [...initialClasses];
+                saveClasses();
+            }
+        }
+
+        function saveClasses() {
+            localStorage.setItem(STORAGE_KEY_CLASSES, JSON.stringify(allClasses));
+        }
+
+        // Toast Helper
+        function showToast(msg, isError = false) {
+            toastEl.textContent = msg;
+            toastEl.className = `fixed bottom-5 right-5 px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transform transition-all duration-300 z-50 ${
+                isError ? 'bg-rose-600 text-white' : 'bg-slate-800 text-white'
+            } translate-y-0 opacity-100`;
+            setTimeout(() => {
+                toastEl.classList.add('translate-y-20', 'opacity-0');
+                toastEl.classList.remove('translate-y-0', 'opacity-100');
+            }, 2600);
+        }
+
+        // User Name Modal Handlers
+        function openNameModal() {
+            nameInput.value = currentUserName === "Guest" ? "" : currentUserName;
+            nameModal.classList.remove('hidden');
+            nameModal.classList.add('flex');
+            setTimeout(() => nameInput.focus(), 100);
+        }
+        function closeNameModal() {
+            nameModal.classList.add('hidden');
+            nameModal.classList.remove('flex');
+        }
+        document.getElementById('openNameModalBtn').addEventListener('click', openNameModal);
+        document.getElementById('cancelNameBtn').addEventListener('click', closeNameModal);
+
+        // Save User Name
+        document.getElementById('saveNameBtn').addEventListener('click', () => {
+            const val = nameInput.value.trim();
+            if (!val) {
+                showToast("দয়া করে একটি নাম লিখো!", true);
+                return;
+            }
+            currentUserName = val;
+            localStorage.setItem(STORAGE_KEY_USER, currentUserName);
+            document.getElementById('currentUserDisplay').textContent = currentUserName;
+            closeNameModal();
+            showToast(`স্বাগতম, ${currentUserName}!`);
+            renderClasses();
+        });
+
+        // Delete Modal Handlers
+        document.getElementById('cancelDeleteBtn').addEventListener('click', () => {
+            pendingDeleteId = null;
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        });
+
+        // Initialize App (Instant Load - No Firebase)
+        function initApp() {
+            if (!currentUserName) {
+                currentUserName = "Student";
+                document.getElementById('currentUserDisplay').textContent = currentUserName;
+            } else {
+                document.getElementById('currentUserDisplay').textContent = currentUserName;
+            }
+            loadClasses();
+            renderClasses();
+        }
+
+        // Add New Class (Saves to LocalStorage)
+        document.getElementById('addClassForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('videoTitle').value.trim();
+            const subject = document.getElementById('videoSubject').value;
+            const url = document.getElementById('videoUrl').value.trim();
+
+            const newItem = {
+                id: 'cls_' + Date.now(),
+                title,
+                subject,
+                url,
+                addedBy: currentUserName,
+                completedBy: [],
+                createdAt: Date.now()
+            };
+
+            allClasses.unshift(newItem);
+            saveClasses();
+            e.target.reset();
+            renderClasses();
+            showToast("নতুন ক্লাস অ্যাড হয়েছে! 🎉");
+        });
+
+        // Toggle Complete Status
+        window.toggleComplete = (id, isCompleted) => {
+            const item = allClasses.find(c => c.id === id);
+            if (!item) return;
+            if (!Array.isArray(item.completedBy)) item.completedBy = [];
+
+            if (isCompleted) {
+                item.completedBy = item.completedBy.filter(name => name !== currentUserName);
+                showToast("অসম্পূর্ণ হিসেবে মার্ক করা হলো।");
+            } else {
+                if (!item.completedBy.includes(currentUserName)) {
+                    item.completedBy.push(currentUserName);
+                }
+                showToast("দারুণ! ক্লাসটি দেখা শেষ ✅");
+            }
+            saveClasses();
+            renderClasses();
+        };
+
+        // Open Delete Confirmation Modal
+        window.requestDelete = (id) => {
+            pendingDeleteId = id;
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        };
+
+        // Confirm Delete Action
+        document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+            if (!pendingDeleteId) return;
+            allClasses = allClasses.filter(c => c.id !== pendingDeleteId);
+            saveClasses();
+            renderClasses();
+            showToast("ক্লাসটি মুছে ফেলা হয়েছে।");
+            pendingDeleteId = null;
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        });
+
+        // Filter Event Listeners
+        document.getElementById('searchInput').addEventListener('input', renderClasses);
+        document.getElementById('filterSubject').addEventListener('change', renderClasses);
+        document.getElementById('filterStatus').addEventListener('change', renderClasses);
+
+        // Escape HTML helper for security
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Render Class List & Update Stats
+        function renderClasses() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const subjectFilter = document.getElementById('filterSubject').value;
+            const statusFilter = document.getElementById('filterStatus').value;
+
+            // Update Stats based on currentUserName
+            const total = allClasses.length;
+            const completedCount = allClasses.filter(c => (c.completedBy || []).includes(currentUserName)).length;
+            const remaining = total - completedCount;
+            const percent = total === 0 ? 0 : Math.round((completedCount / total) * 100);
+
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('completedCount').textContent = completedCount;
+            document.getElementById('remainingCount').textContent = remaining;
+            document.getElementById('progressPercent').textContent = percent + '%';
+            document.getElementById('progressBar').style.width = percent + '%';
+
+            // Filter
+            const filtered = allClasses.filter(c => {
+                const matchSearch = (c.title || '').toLowerCase().includes(search) || (c.subject || '').toLowerCase().includes(search);
+                const matchSubject = subjectFilter === 'all' || c.subject === subjectFilter;
+                const isDone = (c.completedBy || []).includes(currentUserName);
+                const matchStatus = statusFilter === 'all' ||
+                                    (statusFilter === 'completed' && isDone) ||
+                                    (statusFilter === 'pending' && !isDone);
+                return matchSearch && matchSubject && matchStatus;
+            });
+
+            if (filtered.length === 0) {
+                classListEl.innerHTML = `
+                    <div class="bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-400">
+                        <p class="text-base font-medium mb-1">কোনো ক্লাস পাওয়া যায়নি</p>
+                        <p class="text-xs">উপরের ফর্ম থেকে নতুন YouTube বা Facebook ভিডিও ক্লাস অ্যাড করুন।</p>
+                    </div>`;
+                return;
+            }
+
+            classListEl.innerHTML = filtered.map(c => {
+                const completedList = Array.isArray(c.completedBy) ? c.completedBy : [];
+                const isDone = completedList.includes(currentUserName);
+                const viewersText = completedList.length > 0
+                    ? `দেখেছেন: ${completedList.map(escapeHtml).join(', ')}`
+                    : 'এখনও দেখা শেষ হয়নি';
+                const urlStr = c.url || '';
+                const isFacebook = urlStr.includes('facebook.com') || urlStr.includes('fb.watch');
+                const isYouTube = urlStr.includes('youtube.com') || urlStr.includes('youtu.be');
+                const platformBadge = isFacebook
+                    ? `<span class="bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-semibold px-2 py-0.5 rounded-md">Facebook</span>`
+                    : isYouTube
+                        ? `<span class="bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-semibold px-2 py-0.5 rounded-md">YouTube</span>`
+                        : `<span class="bg-violet-50 text-violet-700 border border-violet-200 text-[11px] font-semibold px-2 py-0.5 rounded-md">Article / Poem</span>`;
+
+                return `
+                    <div class="bg-white rounded-2xl p-4 sm:p-5 border transition shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                        isDone ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-200/80 hover:border-teal-300'
+                    }">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="bg-teal-50 text-teal-800 border border-teal-200 text-xs font-semibold px-2.5 py-0.5 rounded-md">${escapeHtml(c.subject || 'অন্যান্য')}</span>
+                                ${platformBadge}
+                            </div>
+                            <h3 class="text-base font-bold text-slate-800 leading-snug break-words">${escapeHtml(c.title || '')}</h3>
+                            <p class="text-xs text-slate-500 mt-1">অ্যাড করেছেন: <span class="font-medium text-slate-700">${escapeHtml(c.addedBy || 'Unknown')}</span></p>
+                            <p class="text-xs text-teal-700 mt-1.5 flex items-center gap-1">
+                                <span>✅</span> <span>${viewersText}</span>
+                            </p>
+                        </div>
+
+                        <div class="flex items-center gap-2 flex-wrap sm:flex-nowrap shrink-0">
+                            <a href="${escapeHtml(c.url || '#')}" target="_blank" rel="noopener noreferrer"
+                                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition shadow-sm">
+                                <span>▶️</span> দেখুন
+                            </a>
+                            <button onclick="toggleComplete('${c.id}', ${isDone})"
+                                class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl border transition ${
+                                    isDone 
+                                        ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600' 
+                                        : 'bg-white hover:bg-emerald-50 text-emerald-700 border-emerald-500'
+                                }">
+                                ${isDone ? '✔ শেষ হয়েছে' : 'মার্ক করুন'}
+                            </button>
+                            <button onclick="requestDelete('${c.id}')" title="মুছে ফেলুন"
+                                class="p-2 rounded-xl text-rose-500 hover:bg-rose-50 transition">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>`;
+            }).join('');
+        }
+
+        // Start App
+        initApp();
+    </script>
+</body>
+</html>
